@@ -23,8 +23,18 @@ func TestFlagMsg(t *testing.T) {
 		},
 		{
 			name: "boolean value",
+			err:  errors.New(`invalid boolean value "maybe" for -json: parse error`),
+			want: `bad value "maybe" for -json`,
+		},
+		{
+			name: "boolean value with flag word",
 			err:  errors.New(`invalid boolean value "maybe" for flag -json: parse error`),
 			want: `bad value "maybe" for -json`,
+		},
+		{
+			name: "value contains for flag",
+			err:  errors.New("invalid value \"[ for flag x\" for flag -regex: error parsing regexp: missing closing ]: `[ for x`"),
+			want: `bad value "[ for flag x" for -regex`,
 		},
 		{
 			name: "unknown option",
