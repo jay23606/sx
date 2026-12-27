@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/malkafen/sx/internal/askpass"
@@ -284,7 +285,14 @@ func flagMsg(err error) string {
 	}
 	for _, p := range []string{"invalid value ", "invalid boolean value "} {
 		if rest, ok := strings.CutPrefix(s, p); ok {
-			v, f, _ := strings.Cut(rest, " for ")
+			// The value is always printed with %q, so read it as a quoted
+			// string instead of searching for a " for " separator: the value
+			// itself may contain " for flag ".
+			v, err := strconv.QuotedPrefix(rest)
+			if err != nil {
+				return s
+			}
+			f := strings.TrimPrefix(rest[len(v):], " for ")
 			f, _, _ = strings.Cut(strings.TrimPrefix(f, "flag "), ":")
 			return fmt.Sprintf("bad value %s for %s", v, f)
 		}

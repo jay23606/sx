@@ -48,12 +48,13 @@ func (m *model) prune() tea.Cmd {
 }
 
 // showTenant enters tenant t and shows its host list, also from a session
-// tab (prefix t).
-func (m *model) showTenant(t string) {
-	m.enterTenant(t)
+// tab (prefix t). It returns the error of reading the list, see enterTenant.
+func (m *model) showTenant(t string) error {
+	err := m.enterTenant(t)
 	if m.active != 0 {
 		m.switchTab(0)
 	}
+	return err
 }
 
 func (m *model) tenantMenu() overlay {
@@ -73,8 +74,9 @@ func (m *model) tenantMenu() overlay {
 			label += fmt.Sprintf(" (%d tabs)", n)
 		}
 		u.items = append(u.items, menuItem{label, func(m *model) tea.Cmd {
-			m.showTenant(t)
-			m.setStatus("tenant "+t, false)
+			if m.showTenant(t) == nil {
+				m.setStatus("tenant "+t, false)
+			}
 			return nil
 		}})
 	}

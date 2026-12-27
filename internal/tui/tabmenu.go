@@ -21,11 +21,10 @@ func (m *model) tabMenu() overlay {
 		}
 		label += " · host list"
 		u.items = append(u.items, menuItem{label, func(m *model) tea.Cmd {
-			if tn != m.tenant {
-				m.showTenant(tn)
-				m.setStatus("tenant "+tn, false)
-			} else {
+			if tn == m.tenant {
 				m.switchTab(0)
+			} else if m.showTenant(tn) == nil {
+				m.setStatus("tenant "+tn, false)
 			}
 			return nil
 		}})
