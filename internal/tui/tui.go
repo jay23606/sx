@@ -216,8 +216,9 @@ func (m *model) close(o overlay) {
 }
 
 // enterTenant makes t the active tenant and remembers it for the next start.
-// A shown tab of another tenant gives way to the host list.
-func (m *model) enterTenant(t string) {
+// A shown tab of another tenant gives way to the host list. It returns the
+// error of reading t's hosts, which is also the status.
+func (m *model) enterTenant(t string) error {
 	if t != m.tenant {
 		m.search(false)
 	}
@@ -232,10 +233,12 @@ func (m *model) enterTenant(t string) {
 	m.tenants = app.Tenants()
 	_ = app.UseTenant(t)
 	m.cur, m.top = 0, 0
-	m.reload("")
+	return m.reload("")
 }
 
-func (m *model) reload(name string) {
+// reload reads the hosts of the active tenant. A read error is the status
+// and is returned.
+func (m *model) reload(name string) error {
 	m.tenants = app.Tenants()
 	hs, err := app.Hosts(m.tenant)
 	if err != nil {
@@ -262,6 +265,7 @@ func (m *model) reload(name string) {
 			}
 		}
 	}
+	return err
 }
 
 func (m *model) apply() {
