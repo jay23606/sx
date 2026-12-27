@@ -257,3 +257,36 @@ func TestMigrateDefaultWithRecursiveAlias(t *testing.T) {
 		t.Fatalf("got %q, %v", got, err)
 	}
 }
+
+func TestSaveKeepsTenantDirMode(t *testing.T) {
+	configHome(t)
+	dir := filepath.Dir(paths.HostsFile("lab"))
+	writeFile(t, paths.HostsFile("lab"), "version: 1\nhosts: []\n")
+	if err := os.Chmod(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveHosts("lab", &HostsFile{Version: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := os.Stat(dir); err != nil || st.Mode().Perm() != 0o700 {
+		t.Errorf("tenant dir mode = %v, %v; want 0700", st.Mode().Perm(), err)
+	}
+}
+
+func TestSetCurrentTenantSameKeepsLinkedComment(t *testing.T) {
+	configHome(t)
+	dir := t.TempDir()
+	settings := filepath.Join(dir, "config.yaml")
+	const data = "# my notes\ncurrent: lab\nunknown: [1]\n"
+	writeFile(t, settings, data)
+	if err := os.MkdirAll(paths.ConfigRoot(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(settings, paths.GlobalConfig()); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetCurrentTenant("lab"); err != nil {
+		t.Fatal(err)
+	}
+	checkFile(t, settings, data)
+}

@@ -94,12 +94,16 @@ func saveGlobal(g global) error {
 // rename over path itself would turn the link into a regular file. A dangling
 // link is an error; a missing path is created.
 func writeFollowingLink(path string, data []byte, perm os.FileMode) error {
+	st, err := os.Lstat(path)
+	if err != nil || st.Mode()&os.ModeSymlink == 0 {
+		return fsutil.WriteAtomic(path, data, perm)
+	}
 	target, err := filepath.EvalSymlinks(path)
 	if err != nil {
-		if _, statErr := os.Lstat(path); !errors.Is(statErr, os.ErrNotExist) {
-			return err
-		}
-		return fsutil.WriteAtomic(path, data, perm)
+		return err
+	}
+	if err := fsutil.EnsureDir(filepath.Dir(path)); err != nil {
+		return err
 	}
 	return fsutil.Replace(target, data, perm)
 }
