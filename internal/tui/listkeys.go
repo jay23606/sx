@@ -171,8 +171,7 @@ func (m *model) cycleTenant(k tea.KeyMsg) {
 	if k.String() == "shift+tab" {
 		d = -1
 	}
-	if t := app.NextTenant(m.tenant, d); t != m.tenant {
-		m.enterTenant(t)
+	if t := app.NextTenant(m.tenant, d); t != m.tenant && m.enterTenant(t) == nil {
 		m.setStatus("tenant "+t, false)
 	}
 }
